@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TinyTimer — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-Screen Email Login View (shown on remote/phone when signed out, or when clicking Sign In) -->
+  <section id="loginScreen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-dot"></span>
+        <span>TinyTimer</span>
+      </div>
+      <h1>Sign in with email</h1>
+      <p id="loginSubtitle" class="login-sub">Access your synced timeline from your Mac or phone.</p>
+
+      <!-- Password Form (default — instant, zero email rate limits) -->
+      <form id="passwordForm">
+        <label class="field-label">
+          <span>Email address</span>
+          <input id="pwEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <label class="field-label">
+          <span>Password</span>
+          <input id="pwInput" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </label>
+        <div class="otp-actions">
+          <button id="pwSignInBtn" type="submit" class="primary-btn full-btn">Sign In</button>
+          <button id="pwSignUpBtn" type="button" class="ghost-btn full-btn">Create new account</button>
+        </div>
+      </form>
+
+      <!-- Magic Link Form (optional fallback) -->
+      <form id="magicForm" class="hidden">
+        <label class="field-label">
+          <span>Email address</span>
+          <input id="magicEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <button id="sendMagicBtn" type="submit" class="primary-btn full-btn">Send login link</button>
+      </form>
+
+      <div class="login-footer-links">
+        <button id="toggleAuthModeBtn" type="button" class="link-btn">Email me a magic link instead</button>
+        <button id="useLocalBtn" type="button" class="link-btn hidden">View local Mac data</button>
+      </div>
+
+      <p id="loginNotice" class="login-notice hidden"></p>
+      <p id="loginError" class="auth-error hidden"></p>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">TinyTimer</span>
+        <span id="modeBadge" class="mode-badge">Local</span>
+      </div>
+
+      <div class="date-controls">
+        <button id="prevDayBtn" class="icon-btn" title="Previous day" aria-label="Previous day">‹</button>
+        <input id="datePicker" type="date" class="date-input" aria-label="Select date" />
+        <button id="nextDayBtn" class="icon-btn" title="Next day" aria-label="Next day">›</button>
+        <button id="todayBtn" class="ghost-btn">Today</button>
+      </div>
+
+      <div class="account-controls">
+        <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">↻</button>
+        <button id="authBtn" class="ghost-btn hidden">Sign In</button>
+      </div>
+    </header>
+
+    <section id="sampleBanner" class="sample-banner hidden">
+      <span>Viewing sample preview data. Start a session in TinyTimer and hit End to see your real timeline.</span>
+      <button id="exitSampleBtn" class="link-btn">Exit preview</button>
+    </section>
+
+    <main id="dashboardContent">
+      <section class="hero-card">
+        <div class="hero-eyebrow" id="heroDateLabel">Today</div>
+        <h1 class="hero-summary" id="heroSummary">Loading your timeline…</h1>
+        <div class="kpi-row">
+          <div class="kpi">
+            <span class="kpi-label">Total time</span>
+            <span class="kpi-value" id="kpiTotal">00:00:00</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Sessions</span>
+            <span class="kpi-value" id="kpiSessions">0</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Apps &amp; sites</span>
+            <span class="kpi-value" id="kpiApps">0</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Longest stretch</span>
+            <span class="kpi-value" id="kpiLongest">0m</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header">
+            <h2>Time Breakdown</h2>
+            <div class="segmented" role="tablist">
+              <button class="seg-btn active" data-group="site" role="tab">App / Site</button>
+              <button class="seg-btn" data-group="exact" role="tab">Exact Tab</button>
+            </div>
+          </div>
+
+          <div id="stackedBar" class="stacked-bar" aria-hidden="true"></div>
+          <div id="breakdownList" class="breakdown-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Last 7 Days</h2>
+            <span class="card-sub" id="weekTotalLabel">0m total</span>
+          </div>
+          <div id="weekChart" class="week-chart"></div>
+          <div class="card-header sessions-header">
+            <h2>Sessions</h2>
+            <span class="card-sub" id="sessionCountSub">0</span>
+          </div>
+          <div id="sessionsList" class="sessions-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <section id="emptyState" class="empty-state hidden">
+      <div class="empty-clock">00:00:00</div>
+      <h2>No sessions for <span id="emptyDateLabel">this day</span></h2>
+      <p>Hit play on the floating TinyTimer pill on your Mac, work as usual, and click End — this page opens automatically with your full breakdown.</p>
+      <div class="empty-actions">
+        <button id="previewSampleBtn" class="primary-btn">Preview with sample data</button>
+      </div>
+    </section>
+
+    <!-- Account Modal -->
+    <div id="accountModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Cloud Account</h3>
+          <button id="closeAccountModal" class="icon-btn" aria-label="Close">×</button>
+        </div>
+        <div class="signed-in-panel">
+          <p>Signed in as <strong id="signedInEmail"></strong></p>
+          <button id="signOutBtn" class="ghost-btn danger">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

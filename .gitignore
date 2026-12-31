@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Built macOS app bundle (rebuild locally with ./macos/build.sh)
+TinyTimer.app/
+
+# Local data / credentials (never commit)
+auth.json
+sessions.json
+config.json
+.env
+.env.*
